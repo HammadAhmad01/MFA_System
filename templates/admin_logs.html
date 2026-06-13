@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:Arial;background:#f5f5f5;}
+        .navbar{background:#1a1a2e;color:white;padding:15px 30px;display:flex;justify-content:space-between;}
+        .container{max-width:1200px;margin:40px auto;padding:0 20px;}
+        .card{background:white;border-radius:15px;padding:20px;margin-bottom:20px;}
+        table{width:100%;border-collapse:collapse;}
+        th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd;}
+        th{background:#667eea;color:white;}
+        button{padding:5px 10px;background:#667eea;color:white;border:none;border-radius:5px;cursor:pointer;}
+        a{color:white;text-decoration:none;}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div style="font-size:24px;">🔐 Admin Panel</div>
+        <div><a href="/dashboard">Dashboard</a> | <a href="/logout">Logout</a></div>
+    </nav>
+    <div class="container">
+        <div class="card">
+            <h2>User Management</h2>
+            <table>
+                <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="usersList"></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        async function loadUsers() {
+            const res = await fetch('/api/admin/users');
+            const users = await res.json();
+            document.getElementById('usersList').innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.username}</td>
+                    <td>${u.email}</td>
+                    <td>${u.is_admin ? 'Admin' : 'User'}</td>
+                    <td>${u.is_active ? 'Active' : 'Inactive'}</td>
+                    <td><button onclick="toggleUser(${u.id})">Toggle</button></td>
+                </tr>
+            `).join('');
+        }
+        async function toggleUser(id) {
+            await fetch(`/api/admin/user/${id}/toggle`, {method: 'POST'});
+            loadUsers();
+        }
+        loadUsers();
+    </script>
+</body>
+</html>

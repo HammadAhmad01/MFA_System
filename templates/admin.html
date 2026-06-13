@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel - MFA System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a8c0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 16px;
+            border-radius: 40px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .tab {
+            padding: 12px 28px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 16px;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+        
+        .content {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 28px;
+            padding: 30px;
+            display: none;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .content h2 {
+            color: white;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 14px;
+            text-align: left;
+            color: rgba(255,255,255,0.8);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        th {
+            color: white;
+            font-weight: 600;
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-admin { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .badge-user { background: rgba(255,255,255,0.2); color: white; }
+        .badge-active { background: rgba(16,185,129,0.3); color: #6ee7b7; }
+        .badge-inactive { background: rgba(239,68,68,0.3); color: #fca5a5; }
+        
+        .btn-toggle {
+            background: rgba(245,158,11,0.8);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            margin: 2px;
+            transition: all 0.3s;
+        }
+        
+        .btn-toggle:hover {
+            background: #f59e0b;
+            transform: scale(1.02);
+        }
+        
+        .btn-admin {
+            background: rgba(16,185,129,0.8);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            margin: 2px;
+            transition: all 0.3s;
+        }
+        
+        .btn-admin:hover {
+            background: #10b981;
+            transform: scale(1.02);
+        }
+        
+        @media (max-width: 768px) {
+            .tabs { flex-direction: column; }
+            table { font-size: 12px; }
+            th, td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🔐 MFA Admin Panel</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('users')">👥 User Management</button>
+            <button class="tab" onclick="showTab('logs')">📋 Login Logs</button>
+        </div>
+        
+        <div id="usersTab" class="content active">
+            <h2>All Users</h2>
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="usersList">
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td><span class="badge {% if user.is_admin %}badge-admin{% else %}badge-user{% endif %}">{% if user.is_admin %}Admin{% else %}User{% endif %}</span></td>
+                        <td><span class="badge {% if user.is_active %}badge-active{% else %}badge-inactive{% endif %}">{% if user.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                        <td>
+                            <button class="btn-toggle" onclick="toggleUser({{ user.id }})">Toggle Status</button>
+                            {% if not user.is_admin %}
+                            <button class="btn-admin" onclick="makeAdmin({{ user.id }})">Make Admin</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="logsTab" class="content">
+            <h2>Login Logs</h2>
+            <table>
+                <thead>
+                    <tr><th>Time</th><th>Username</th><th>IP Address</th><th>Method</th></tr>
+                </thead>
+                <tbody id="logsList">
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.time }}</td>
+                        <td>{{ log.username }}</td>
+                        <td>{{ log.ip }}</td>
+                        <td>{{ log.method }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            if(tab === 'users') {
+                document.querySelector('.tab:first-child').classList.add('active');
+                document.getElementById('usersTab').classList.add('active');
+            } else {
+                document.querySelector('.tab:last-child').classList.add('active');
+                document.getElementById('logsTab').classList.add('active');
+            }
+        }
+        
+        async function toggleUser(id) {
+            await fetch(`/api/admin/toggle/${id}`, {method: 'POST'});
+            location.reload();
+        }
+        
+        async function makeAdmin(id) {
+            await fetch(`/api/admin/make-admin/${id}`, {method: 'POST'});
+            location.reload();
+        }
+    </script>
+</body>
+</html>

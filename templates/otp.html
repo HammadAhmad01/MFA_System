@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<div class="otp-setup">
+    {% if type == 'totp' %}
+    <div class="qr-container">
+        <h3>Scan QR Code</h3>
+        <img src="{{ qr_code }}" alt="TOTP QR Code" class="qr-code">
+        <p>Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)</p>
+        <div class="secret-key">
+            <strong>Secret Key:</strong>
+            <code>{{ secret }}</code>
+            <button onclick="copySecret()" class="btn-icon">📋</button>
+        </div>
+    </div>
+    {% else %}
+    <div class="hotp-setup">
+        <h3>HOTP Setup</h3>
+        <div class="secret-key">
+            <strong>Secret Key:</strong>
+            <code>{{ secret }}</code>
+            <button onclick="copySecret()" class="btn-icon">📋</button>
+        </div>
+        <div class="first-token">
+            <strong>First Token:</strong>
+            <code>{{ first_token }}</code>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="verification">
+        <h3>Verify Setup</h3>
+        <p>Enter the code from your authenticator app to complete setup</p>
+        <input type="text" id="verifyToken" placeholder="Enter 6-digit code" maxlength="6" pattern="\d{6}">
+        <button onclick="verifyMFASetup()" class="btn-primary">Verify & Enable</button>
+    </div>
+</div>
+
+<style>
+.otp-setup {
+    padding: 20px;
+}
+
+.qr-container {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.qr-code {
+    max-width: 200px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.secret-key {
+    background: #f5f5f5;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 15px;
+    font-family: monospace;
+}
+
+.secret-key code {
+    background: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin: 0 10px;
+}
+
+.verification {
+    text-align: center;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 20px;
+}
+
+.verification input {
+    width: 200px;
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 4px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 8px;
+}
+</style>
+
+<script>
+function copySecret() {
+    const secret = document.querySelector('.secret-key code').textContent;
+    navigator.clipboard.writeText(secret);
+    alert('Secret key copied to clipboard!');
+}
+
+function verifyMFASetup() {
+    const token = document.getElementById('verifyToken').value;
+    if (token.length !== 6) {
+        alert('Please enter a 6-digit code');
+        return;
+    }
+    
+    // This function should be defined in the parent page
+    if (typeof window.verifyMFASetup === 'function') {
+        window.verifyMFASetup(token);
+    }
+}
+</script>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<div class="captcha-container">
+    <div class="captcha-box">
+        <img id="captchaImage" src="{{ captcha.image }}" alt="CAPTCHA" class="captcha-img">
+        <button type="button" class="refresh-captcha" onclick="refreshCaptcha()">↻</button>
+    </div>
+    <div class="captcha-input">
+        <input type="text" id="captchaInput" placeholder="Enter the code above" autocomplete="off">
+        <input type="hidden" id="captchaId" value="{{ captcha.captcha_id }}">
+    </div>
+</div>
+
+<style>
+.captcha-container {
+    margin: 15px 0;
+}
+
+.captcha-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.captcha-img {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    height: 50px;
+    background: #f0f0f0;
+}
+
+.refresh-captcha {
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.3s;
+}
+
+.refresh-captcha:hover {
+    background: #e0e0e0;
+}
+
+.captcha-input input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+</style>
+
+<script>
+function refreshCaptcha() {
+    // This function should be implemented in the parent page
+    if (typeof window.refreshCaptcha === 'function') {
+        window.refreshCaptcha();
+    }
+}
+</script>

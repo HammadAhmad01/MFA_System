@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - MFA System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        
+        /* Animated gradient navbar */
+        .navbar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a8c0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .welcome-text {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .admin-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .admin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(245,158,11,0.3);
+        }
+        
+        .logout-btn {
+            background: rgba(239,68,68,0.8);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        
+        /* Glass card welcome */
+        .welcome-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 32px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .welcome-card h1 {
+            font-size: 32px;
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-card p {
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.15);
+        }
+        
+        .stat-card h3 {
+            font-size: 48px;
+            background: linear-gradient(135deg, #fff, #a8c0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card p {
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Logs section */
+        .logs-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .logs-card h2 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            color: rgba(255,255,255,0.8);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        th {
+            color: white;
+            font-weight: 600;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-Email { background: rgba(59,130,246,0.3); color: #93c5fd; }
+        .badge-TOTP { background: rgba(16,185,129,0.3); color: #6ee7b7; }
+        .badge-HOTP { background: rgba(245,158,11,0.3); color: #fcd34d; }
+        .badge-Backup { background: rgba(139,92,246,0.3); color: #c4b5fd; }
+        
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .navbar { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">🔐 MFA System</div>
+        <div class="nav-buttons">
+            <span class="welcome-text">Welcome, {{ user.username }}!</span>
+            {% if user.is_admin %}
+            <a href="/admin" class="admin-btn">👑 Admin Panel</a>
+            {% endif %}
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h1>Welcome back, {{ user.username }}! 👋</h1>
+            <p>Your account is secured with enterprise-grade MFA</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{% if user.totp_enabled %}✅{% else %}🔓{% endif %}</h3>
+                <p>TOTP Authentication</p>
+            </div>
+            <div class="stat-card">
+                <h3>{% if user.hotp_enabled %}✅{% else %}🔓{% endif %}</h3>
+                <p>HOTP Authentication</p>
+            </div>
+            <div class="stat-card">
+                <h3>🔐</h3>
+                <p>10 Backup Codes</p>
+            </div>
+        </div>
+
+        <div class="logs-card">
+            <h2>📋 Recent Login Activity</h2>
+            <table>
+                <thead>
+                    <tr><th>Time</th><th>IP Address</th><th>Method Used</th></tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.time }}</td>
+                        <td>{{ log.ip }}</td>
+                        <td><span class="badge badge-{{ log.method|replace(' ', '') }}">{{ log.method }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align:center;">No login records found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

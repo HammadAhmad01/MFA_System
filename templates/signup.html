@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Signup - MFA System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 40px;
+            width: 450px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #fff, #e0d4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: 14px;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
+        }
+        
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .captcha-box {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .captcha-img {
+            height: 55px;
+            border-radius: 12px;
+            background: white;
+            padding: 5px;
+        }
+        
+        .refresh-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .signup-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .signup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .link {
+            text-align: center;
+            margin-top: 24px;
+        }
+        
+        .link a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .link a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        .error { color: #ff6b6b; text-align: center; margin-top: 16px; font-size: 14px; background: rgba(255,0,0,0.1); padding: 10px; border-radius: 12px; }
+        .success { color: #51cf66; text-align: center; margin-top: 16px; font-size: 14px; background: rgba(81,207,102,0.1); padding: 10px; border-radius: 12px; }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <h1>📝 Create Account</h1>
+        <div class="subtitle">Join the most secure MFA system</div>
+        
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Choose a username">
+        </div>
+        
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="Your email address">
+        </div>
+        
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Create a strong password">
+        </div>
+        
+        <div class="captcha-box">
+            <img id="captchaImg" class="captcha-img">
+            <button type="button" class="refresh-btn" onclick="loadCaptcha()">⟳</button>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="captchaInput" placeholder="Enter CAPTCHA code">
+            <input type="hidden" id="captchaId">
+        </div>
+        
+        <button class="signup-btn" onclick="signup()">Create Account</button>
+        
+        <div class="link">
+            <a href="/login">🔐 Already have an account? Sign In</a>
+        </div>
+        
+        <div id="msg"></div>
+    </div>
+
+    <script>
+        let captchaId = '';
+        
+        async function loadCaptcha() {
+            const res = await fetch('/api/captcha');
+            const data = await res.json();
+            document.getElementById('captchaImg').src = data.image;
+            captchaId = data.id;
+        }
+        
+        async function signup() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const captcha = document.getElementById('captchaInput').value;
+            
+            if (!username || !email || !password || !captcha) {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+            
+            if (password.length < 8) {
+                showMessage('Password must be at least 8 characters', 'error');
+                return;
+            }
+            
+            const res = await fetch('/api/signup', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username, email, password, captcha, captcha_id: captchaId})
+            });
+            
+            const data = await res.json();
+            
+            if (data.success) {
+                showMessage('✅ Account created! Redirecting to login...', 'success');
+                setTimeout(() => window.location.href = '/login', 2000);
+            } else {
+                showMessage(data.error, 'error');
+                loadCaptcha();
+                document.getElementById('captchaInput').value = '';
+            }
+        }
+        
+        function showMessage(msg, type) {
+            const msgDiv = document.getElementById('msg');
+            msgDiv.innerHTML = `<div class="${type}">${msg}</div>`;
+            setTimeout(() => msgDiv.innerHTML = '', 3000);
+        }
+        
+        loadCaptcha();
+    </script>
+</body>
+</html>
